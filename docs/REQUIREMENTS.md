@@ -2,18 +2,19 @@
 
 - **Ticket:** `SF-003`
 - **Project:** SprintFlow
-- **Checkpoint:** C — Database Decisions (**baseline ready for database design (`PROMPT-003`)**, subject to noted DB dependency `D-12` and human review)
+- **Checkpoint:** D — Database Design Approved (**`SF-004` design and ERD documented** in [DATABASE-DESIGN.md](DATABASE-DESIGN.md) and [ERD.md](ERD.md); `D-12` and `D-17` resolved)
 - **Implementation status:** Documentation only — no application features, migrations, or ERD exist yet.
-- **Team:** 5 students, 4-week deadline
+- **Team:** Group 09 — 5 students, 4-week deadline (see [Project proposal](PROJECT-PROPOSAL.md#team) for members; Checkpoint A decision A3 resolved)
 - **Related documents:** [Project proposal](PROJECT-PROPOSAL.md), [Contributor and AI guidelines](../AGENTS.md), [AI session log](AI-LOG.md)
 
 ## Status labels used in this document
 
 - **Required (Assignment)** — explicitly mandated by the university assignment.
 - **Approved (Checkpoint B)** — owner-approved requirements decision (`OD-01`–`OD-14`).
-- **Approved (Checkpoint C)** — owner-approved database-related decision (`D-01`–`D-06`).
-- **Denied (Required / Approved)** — explicitly excluded by the assignment or approved checkpoints.
-- **Deferred — resolve before relevant implementation** — minor detail (`D-07`–`D-17`) left open for its development ticket; **not** approved yet.
+- **Approved (Checkpoint C):** owner-approved database-related decision (`D-01`–`D-06`).
+- **Approved (Checkpoint D):** owner-approved database design decision (`C-01`–`C-05`, resolving `D-12` and `D-17`).
+- **Denied (Required / Approved):** explicitly excluded by the assignment or approved checkpoints.
+- **Deferred — resolve before relevant implementation:** minor detail (`D-07`–`D-11`, `D-13`–`D-16`) left open for its development ticket; **not** approved yet.
 
 ---
 
@@ -100,6 +101,9 @@ flowchart TD
     - **`Epic`** items remain in the **backlog** as grouping items only.
     - **`Story`**, **`Task`**, and **`Bug`** items may appear on the **board** and in **sprints**.
     - `PROMPT-003` must design safe sequential key generation without unnecessary infrastructure.
+- **Approved (Checkpoint D):**
+  - **`D-12` / `C-02`:** Every `Bug` work item must be created through the Bug Report workflow (including when started from the backlog); direct `Bug` creation bypassing validation, routing, or notifications is not allowed.
+  - **`D-17` / `C-03`:** Work item deletion is **not** supported in the initial application (no `softDeletes()`, archival workflow, or recycle bin). Planned sprint deletion (`FR-05`) and own time-entry deletion (`D-02`) remain supported.
 
 ### FR-04 — Kanban Board
 
@@ -147,6 +151,8 @@ flowchart TD
   - Sprint `capacity` may be `null` while the sprint is **`Planned`**.
   - `capacity` is **required** when starting a sprint and must be a **non-negative integer** (`>= 0`).
   - When total committed story points exceed `capacity`, an explanation note is required.
+- **Approved (Checkpoint D — `C-01`):**
+  - Completed sprint history is preserved via a read-only `sprint_items` completion snapshot (item key, title, story points, status at completion, and outcome) captured inside the completion transaction before unfinished items are moved.
 
 ### FR-06 — Bug Reporting
 
@@ -165,6 +171,9 @@ flowchart TD
   - Store the `S2` planning deadline in `plan_by_date` (calculated via `OD-05` working-day rules).
   - Preserve the `S3`/`S4` `needs_triage` flag.
   - Physical table layout (columns on `work_items` vs. separate bug details table) will be decided in `PROMPT-003`.
+- **Approved (Checkpoint D — `C-02` / `D-12`, `C-04`):**
+  - Bug-specific fields live in a separate one-to-one `bug_details` table linked to `work_items` via unique `work_item_id`.
+  - Every `Bug` must be created through the Bug Report workflow atomically with its `bug_details` record; `severity`, `environment`, `steps_to_reproduce`, `expected_result`, and `actual_result` are required (`NOT NULL`).
 
 ### FR-07 — Attention Feed
 
@@ -269,7 +278,8 @@ Aligned with [AGENTS.md](../AGENTS.md):
 - On **`Lite`** projects, the **Sprints** page link is hidden (`D-16` covers direct URL response).
 
 ### AC-03 — Backlog Management (`FR-03`)
-- Admin, PM, and PO can create and edit `Epic`, `Story`, `Task`, and `Bug` items with all required fields.
+- Admin, PM, and PO can create and edit `Epic`, `Story`, `Task`, and `Bug` items with all required fields (`Bug` items must use the Bug Report workflow per `C-02` / `D-12`).
+- Work item deletion is disabled in the initial application (`C-03` / `D-17`).
 - Priority defaults to **`Medium`** and accepts only `Low`, `Medium`, `High`, or `Critical` (`D-01`).
 - `story_points` defaults to `0` and rejects negative values; `estimated_minutes` accepts `null` or non-negative integer (`D-03`).
 - **Keys (`D-04`):** items receive project-scoped sequential keys (`SF-1`, `SF-2`, `SF-3`) shared across all types; duplicate keys are rejected; deleting an item does **not** reuse its key.
@@ -412,19 +422,15 @@ None of the items below are approved yet. Resolve each before implementing the a
 | `D-09` | `FR-04` | Confirming which roles may block/unblock board cards (e.g., same roles that can move cards). | No | Deferred — resolve before relevant implementation |
 | `D-10` | `FR-02` | Whether PO, Developer, and QA can view `Draft` projects they belong to, or only `Active` projects. | No | Deferred — resolve before relevant implementation |
 | `D-11` | `FR-08` | Exact UI locations where logged vs. estimated time is displayed (detail page, board card, sprint view). | No | Deferred — resolve before relevant implementation |
-| `D-12` | `FR-06` | Whether a `Bug` work item may be created directly from the backlog without completing the bug report form. | **Yes** — determines whether bug fields (`severity`, `environment`, `steps_to_reproduce`, `expected_result`, `actual_result`) must be nullable or live in an optional detail table. | Deferred — resolve before relevant implementation |
+| `D-12` | `FR-06` | All `Bug` work items must be created through the Bug Report workflow (including from the backlog). The 5 core bug report fields (`severity`, `environment`, `steps_to_reproduce`, `expected_result`, `actual_result`) are `NOT NULL` in `bug_details`. | Resolved (`C-02`) | Approved (Checkpoint D) |
 | `D-13` | `FR-07` | Exact urgency sort order within the Attention Feed (open `S1` bugs vs. blocked > 3 days vs. WIP violations). | No | Deferred — resolve before relevant implementation |
 | `D-14` | `FR-05` | Relative ordering of multiple items returned to the top of the backlog when deleting a `Planned` sprint. | No | Deferred — resolve before relevant implementation |
 | `D-15` | `FR-05` | Whether blank sprint goal or unassigned items on the start checklist are warnings or block starting. | No | Deferred — resolve before relevant implementation |
 | `D-16` | `FR-02` | Exact HTTP response (`403` vs. `404`) for direct URL access to the Sprints page on a `Lite` project. | No | Deferred — resolve before relevant implementation |
-| `D-17` | `FR-03` | Whether `Manage backlog` includes deleting work items (and which roles may delete them). | **Check FK behavior in `PROMPT-003`** — deletion rules affect `ON DELETE` behavior on `epic_id`, `related_item_id`, `time_entries`, and `status_histories` (and remember `D-04`: keys are never reused). | Deferred — resolve before relevant implementation |
+| `D-17` | `FR-03` | Work item deletion is not supported in the initial application; referencing FKs use `RESTRICT` and no `softDeletes()` are added. Planned sprint deletion and own time-entry deletion remain supported. | Resolved (`C-03`) | Approved (Checkpoint D) |
 
 ---
 
-## 10. Readiness for Database Design (`PROMPT-003`)
+## 10. Database Design & ERD Status (`PROMPT-003` / `SF-004`)
 
-This requirements baseline is **ready for `PROMPT-003 — Database Design and ERD`**, subject to:
-
-1. Human review of this finalized `SF-003` document and PR approval.
-2. Accounting for the `D-12` database dependency (and `D-17` foreign-key deletion behavior) during `PROMPT-003`.
-3. Determining the physical table layout for bug-specific fields (`D-06`) and safe non-reusable sequential key generation (`D-04`) during `PROMPT-003`.
+`SF-004` database design and ERD documentation are recorded in [DATABASE-DESIGN.md](DATABASE-DESIGN.md) and [ERD.md](ERD.md), incorporating Checkpoint D decisions (`C-01`–`C-05`), including the resolution of `D-12` (`C-02`) and `D-17` (`C-03`). Remaining deferred details (`D-07`–`D-11`, `D-13`–`D-16`) must be resolved before implementing their respective tickets.

@@ -1,6 +1,6 @@
 # SprintFlow
 
-SprintFlow is a lightweight project management web application, built as a university group assignment by five students. It is a single Laravel application using Blade, Tailwind CSS and MySQL.
+SprintFlow is a lightweight project management web application, built as a university group assignment by Group 09 (five students — see [team members](docs/PROJECT-PROPOSAL.md#team)). It is a single Laravel application using Blade, Tailwind CSS and MySQL.
 
 See the [project proposal](docs/PROJECT-PROPOSAL.md) for the planned modules and [AGENTS.md](AGENTS.md) for the working rules.
 
