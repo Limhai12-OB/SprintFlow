@@ -1,58 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SprintFlow
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SprintFlow is a lightweight project management web application, built as a university group assignment by five students. It is a single Laravel application using Blade, Tailwind CSS and MySQL.
 
-## About Laravel
+See the [project proposal](docs/PROJECT-PROPOSAL.md) for the planned modules and [AGENTS.md](AGENTS.md) for the working rules.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Development status
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Foundation stage.** The development environment and documentation are in place. No business features, user accounts or demo data exist yet, and the home page is still Laravel's default welcome page.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Prerequisites
 
-## Learning Laravel
+- PHP 8.4 with the `pdo_mysql` and `pdo_sqlite` extensions (SQLite is used by the tests)
+- Composer 2
+- Node.js 24 and npm (the version this setup was checked with)
+- Docker with Docker Compose, for example Docker Desktop
+- Git
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Local setup
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Run these commands from the project directory.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Install the PHP dependencies:
 
-## Agentic Development
+   ```sh
+   composer install
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+2. Create your local environment file:
 
-```bash
-composer require laravel/boost --dev
+   ```sh
+   cp .env.example .env
+   ```
 
-php artisan boost:install
+   Open `.env` and replace the `DB_PASSWORD` placeholder with a password of your own. Letters and numbers are safest, because some symbols need quoting. Never commit `.env`.
+
+3. Generate the application key:
+
+   ```sh
+   php artisan key:generate
+   ```
+
+4. Start MySQL and wait until it is healthy:
+
+   ```sh
+   docker compose up -d --wait
+   ```
+
+5. Create the database tables:
+
+   ```sh
+   php artisan migrate
+   ```
+
+6. Install and build the frontend assets:
+
+   ```sh
+   npm ci
+   npm run build
+   ```
+
+   `npm ci` installs the exact versions in `package-lock.json`. Use `npm install` only when intentionally changing dependencies, and commit the updated lock file.
+
+7. Start the application, then open <http://localhost:8000>:
+
+   ```sh
+   php artisan serve
+   ```
+
+While editing styles or scripts, run `npm run dev` in a second terminal.
+
+`composer setup` combines several of these steps, but it also runs migrations. Use it only after `.env` is configured and MySQL is running.
+
+## MySQL
+
+Docker runs only the database. Laravel runs directly on your machine and connects to `127.0.0.1`.
+
+| Task | Command |
+|---|---|
+| Start and wait until healthy | `docker compose up -d --wait` |
+| Check status | `docker compose ps` |
+| View logs | `docker compose logs mysql` |
+| Stop, keeping data | `docker compose down` |
+| Check Laravel's connection | `php artisan db:show` |
+
+> **Warning:** `docker compose down -v` permanently deletes your local database.
+
+**Port 3306 is already in use:** set `DB_PORT` in `.env` to a free port such as `3307`, then start MySQL again.
+
+**Access denied after changing the database name, username or password:** MySQL applies these values only when its data volume is first created. Restore the original values. If you have no data to keep, you can instead delete the volume with the command in the warning above and start again.
+
+## Tests
+
+```sh
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Tests use an in-memory SQLite database, so they do not need Docker and do not touch your development data.
 
-## Contributing
+## Formatting
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```sh
+vendor/bin/pint --test   # check only
+vendor/bin/pint          # fix
+```
 
-## Code of Conduct
+## Documentation
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [Project proposal](docs/PROJECT-PROPOSAL.md)
+- [AI session log](docs/AI-LOG.md)
+- [Retrospectives](docs/retrospectives/README.md)
+- [Contributor and AI agent guidelines](AGENTS.md)
