@@ -76,7 +76,15 @@ Users record time spent on work items.
 
 ## Team
 
-Group member names: *pending, to be added by the team.*
+**Group:** Group 09 (5 students) — *Checkpoint A decision A3 resolved.*
+
+1. Choeun Nary
+2. Oum Rachanpisal
+3. Toch Nita
+4. Try Limhai
+5. Khorn Sopheaktra
+
+*Individual roles and development ticket assignments are not assigned yet.*
 
 ## Technology
 
