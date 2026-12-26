@@ -48,6 +48,76 @@ Commands run and their actual results, including failures.
 
 ## Sessions
 
+### SF-003: Requirements analysis and finalization
+
+> **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
+
+- **Date:** 2026-12-26
+- **Team member:** *Pending, to be completed by the human developer*
+- **AI tool and model:** Google Antigravity CLI, Gemini Helium (High)
+- **Branch or pull request:** `feature/SF-003-requirements` (based on `e0aa3e7`, no pull request yet)
+
+**Goal**
+
+Create and finalize a concise, beginner-friendly `docs/REQUIREMENTS.md` baseline incorporating Checkpoints B (`OD-01`–`OD-14`) and C (`D-01`–`D-06`), preserving deferred details (`D-07`–`D-17`), auditing assignment coverage, and running technical verification without implementing code, migrations, ERD, or dependencies.
+
+**Prompts**
+
+These are summaries. *Pending: the human developer adds or links the full prompt texts.*
+
+1. **`/plan`:** enter planning mode before making changes.
+2. **`PROMPT-002 — Requirements Analysis`:** analyze assignment requirements and produce an implementation plan for `docs/REQUIREMENTS.md` covering Tasks 1–5, then wait for approval.
+3. **Conditional plan approval:** verify `feature/SF-003-requirements` includes merged `SF-002` and required foundation files exist; stop and report if missing. Approve permission labels and `OD-01`–`OD-14`.
+4. **Blocker resolved:** after `SF-002` PR #1 merged into `main` (`e0aa3e7`) and `feature/SF-003-requirements` was updated, re-read updated foundation files and generate `docs/REQUIREMENTS.md` plus this draft AI session log entry.
+5. **`PROMPT-002.1 — Requirements Finalization` (Checkpoint B):** integrate the 14 owner-approved decisions (`OD-01`–`OD-14`), replace proposed permissions with the approved 14-row matrix, run assignment coverage audit, check doc consistency, list remaining minor details, and wait for plan approval.
+6. **Finalization plan approval:** approve editing `docs/REQUIREMENTS.md`, adding a short Checkpoint B status note to `docs/PROJECT-PROPOSAL.md`, updating this `SF-003` draft entry, and leaving `README.md`, `AGENTS.md`, and `composer.json` unchanged.
+7. **`PROMPT-002.2 — Requirements Baseline Finalization and Verification` (Checkpoint C):** integrate approved database-related decisions (`D-01`–`D-06`), mark `D-07`–`D-17` as deferred with DB-dependency checks, run full technical verification (`git`, `php artisan test`, `./vendor/bin/pint --test`, `.env` checks, untracked `REQUIREMENTS.md` inspection, secret scan), and finalize the documentation baseline for `PROMPT-003`.
+
+**Agent changes**
+
+- Created and finalized `docs/REQUIREMENTS.md` containing:
+  - Approved technical and scope decisions (`Asia/Phnom_Penh` timezone, PHP 8.4 dev environment while keeping `composer.json` untouched).
+  - Functional requirements `FR-01`–`FR-08` separating **Required (Assignment)**, **Approved (Checkpoint B: `OD-01`–`OD-14`)**, and **Approved (Checkpoint C: `D-01`–`D-06`)**, plus the Mermaid profile-suggestion flowchart.
+  - Approved 14-row role-permission matrix (`OD-03`) cross-referenced with `D-02` time-entry ownership rules.
+  - Technical requirements and team rules (16 items, including ≥ 25 automated tests, teammate PR reviews, 4-week schedule, and ≥ 3 actual AI session log entries per team member per week).
+  - Updated acceptance criteria `AC-01`–`AC-08` reflecting Checkpoints B and C (`steps_to_reproduce` and optional `related_item_id` aligned with `D-06`; `D-01`–`D-05` reflected).
+  - Scope boundaries excluding out-of-scope features.
+  - Assignment coverage audit table (`A`–`G` plus process/submission rules), noting clearly that requirements are documented while application features are not yet implemented.
+  - Traceable decisions logs: `OD-01`–`OD-14` (`Approved (Checkpoint B)`), `D-01`–`D-06` (`Approved (Checkpoint C)`), and `D-07`–`D-17` (`Deferred — resolve before relevant implementation`), flagging `D-12` as a database design dependency and `D-17` as a FK deletion check for `PROMPT-003`.
+- Added a short 2-line Checkpoint B status note to `docs/PROJECT-PROPOSAL.md` linking to `docs/REQUIREMENTS.md` without rewriting the original proposal.
+- Updated this draft `SF-003` entry in `docs/AI-LOG.md`.
+- Left `AGENTS.md`, `README.md`, `composer.json`, application code, and migrations untouched. Did not install dependencies, create an ERD, or stage/commit/push/merge.
+
+**Human corrections**
+
+- During conditional approval of `PROMPT-002`, the human required verifying that `SF-002` was merged into `main` and present on `feature/SF-003-requirements` before writing `docs/REQUIREMENTS.md`. The initial check caught that `SF-002` (`e09c502`) was not in `main` or `HEAD`, so the agent stopped and reported the blocker. The human merged `SF-002` PR #1 (`e0aa3e7`) and updated `feature/SF-003-requirements`.
+- At Checkpoint B (`PROMPT-002.1`), the human approved `OD-01`–`OD-14` and requested a brief status note in `docs/PROJECT-PROPOSAL.md` while keeping the original proposal intact.
+- At Checkpoint C (`PROMPT-002.2`), the human approved `D-01`–`D-06` and instructed deferring `D-07`–`D-17`.
+
+*Pending: final human review of `docs/REQUIREMENTS.md`, PR review by a teammate, and completion of human-only fields in this log entry.*
+
+**Rejected changes**
+
+*Pending confirmation by the human developer.* (No generated files were discarded; execution paused before file creation until the branch blocker was resolved.)
+
+**Verification results**
+
+| Check | Result |
+|---|---|
+| `git branch --show-current` | `feature/SF-003-requirements` |
+| `git log --oneline -n 5` | Confirmed `e0aa3e7` (`Merge pull request #1 from Limhai12-OB/feature/SF-002-project-foundation`) at `HEAD`, `main`, and `origin/main` |
+| Initial foundation file check (pre-merge) | Blocked: `compose.yaml` and `docs/PROJECT-PROPOSAL.md` missing; `AGENTS.md` and `README.md` still default boilerplate; stopped without editing files |
+| Post-merge foundation file check | Passed: `AGENTS.md`, `README.md`, `compose.yaml`, `docs/PROJECT-PROPOSAL.md`, and `docs/AI-LOG.md` all present and updated |
+| `git status --short` | `M docs/AI-LOG.md`, `M docs/PROJECT-PROPOSAL.md`, `?? docs/REQUIREMENTS.md` |
+| `git diff --stat` (prior to this final log update) | `docs/AI-LOG.md` (+64 lines), `docs/PROJECT-PROPOSAL.md` (+2 lines) |
+| `git diff --check` | Passed (exit code 0, no whitespace/conflict issues) |
+| `php artisan test` | Passed: 2 tests, 2 assertions, 96 ms (in-memory SQLite) |
+| `./vendor/bin/pint --test` | Passed |
+| `git check-ignore .env` | `.env` (ignored) |
+| `git ls-files .env` | Empty (not tracked) |
+| `docs/REQUIREMENTS.md` inspection | 430 lines; no secret patterns found across `docs/REQUIREMENTS.md`, `docs/PROJECT-PROPOSAL.md`, and `docs/AI-LOG.md` |
+| Assignment & doc consistency audit | Passed: no contradictions across `AGENTS.md`, `README.md`, `docs/PROJECT-PROPOSAL.md`, `docs/REQUIREMENTS.md`, and `docs/AI-LOG.md` |
+
 ### SF-002: Project foundation and MySQL setup
 
 > **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
