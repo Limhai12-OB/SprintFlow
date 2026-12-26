@@ -12,6 +12,8 @@ SprintFlow is a lightweight web application that helps small teams plan and trac
 
 ## Required modules
 
+> **Status update (Checkpoint B):** The **Pending** bullets below reflect the original pre-approval proposal. Those decisions have now been resolved by Checkpoint B. See [docs/REQUIREMENTS.md](REQUIREMENTS.md) as the authoritative requirements baseline.
+
 Items under **Confirmed** are assignment requirements. Items under **Pending** are implementation decisions the team still has to make, in the module's ticket, before building it.
 
 ### 1. Authentication and user roles
