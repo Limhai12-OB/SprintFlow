@@ -48,6 +48,75 @@ Commands run and their actual results, including failures.
 
 ## Sessions
 
+### SF-005: Project planning and task breakdown
+
+> **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
+
+- **Date:** 2026-12-26
+- **Team member:** *Pending, to be completed by the human developer*
+- **AI tool and model:** Google Antigravity CLI, Gemini Helium (High)
+- **Branch or pull request:** `feature/SF-005-project-planning` (based on `b4ed178`, no pull request yet)
+
+**Goal**
+
+Prepare a practical four-week development plan, GitHub issue-ready ticket backlog, GitHub Projects board structure, testing strategy, and provisional five-member collaboration plan for SprintFlow (Group 09), without modifying application code, migrations, dependencies, finalized requirements/database docs, or remote GitHub resources.
+
+**Prompts**
+
+These are summaries. *Pending: the human developer adds or links the full prompt texts.*
+
+1. **`/plan`:** enter planning mode before making changes.
+2. **`PROMPT-004 — Project Planning and Task Breakdown`:** verify the `SF-004` baseline on `feature/SF-005-project-planning`, review required project docs, and present an implementation plan covering tickets, milestones, dependencies, provisional workload/role rotation, testing strategy, deferred decisions, doc changes, and items requiring human approval.
+3. **`PROMPT-004 — Implementation Plan Approval` (Checkpoint E):** formally approve `E-01`–`E-06`, authorize creating `docs/DEVELOPMENT-PLAN.md`, `docs/BACKLOG.md`, and updating `docs/AI-LOG.md`, and require full verification and final report.
+
+**Approved Checkpoint E Decisions**
+
+- **`E-01` (Ticket count):** Approved 21 new development tickets (`SF-006`–`SF-026`), 26 total including `SF-001`–`SF-005`; workload balanced by effort and dependencies.
+- **`E-02` (Migration ordering):** Create `sprints` table in `SF-011` (Week 2) with minimal `Sprint` model, `SprintStatus` enum, and factory before `work_items`; keep sprint business logic and UI in `SF-016`–`SF-018` (Week 3).
+- **`E-03` (Kanban board fallback):** `Lite` projects and `Standard`/`Formal` projects without an active sprint show all non-`Epic` project items; `Standard`/`Formal` with an active sprint show that sprint's non-`Epic` items; `Epics` stay backlog-only; WIP warnings match board scope; Attention Feed detects applicable project-wide warnings.
+- **`E-04` (Alpine.js):** Install Alpine.js in `SF-013` only (not during `SF-005`).
+- **`E-05` (Provisional team plan):** Official Group 09 members with Try Limhai preparing initial submission package; workload distribution and weekly role rotation are provisional; actual ticket `Assignee` and `Reviewer` values remain `Pending`; no invented skills, availability, GitHub usernames, or commitments.
+- **`E-06` (Extension milestone):** Keep `SF-021` (Attention Feed) in Week 4 milestone, starting development in late Week 3 after `SF-014` and `SF-019` merge; preserve both extensions.
+
+**Agent changes**
+
+- Created `docs/DEVELOPMENT-PLAN.md` (322 lines): approved stack, Checkpoint E log, 4-week roadmap & official checkpoints, FK-ordered migration plan, Mermaid dependency DAG, critical path, parallel tracks, shared-file integration risks, provisional 5-member workload & weekly role rotation, GitHub Projects setup guide (documentation only), 32-scenario testing strategy + 7 MySQL 8.4 manual checks, collaboration workflow, and initial/final submission readiness checklists.
+- Created `docs/BACKLOG.md` (648 lines): preserved `SF-001`–`SF-005`, 21 GitHub issue-ready tickets (`SF-006`–`SF-026`, all with `Assignee: Pending` and `Reviewer: Pending`), deferred decision mapping (`D-07`–`D-11`, `D-13`–`D-16`), and requirements traceability matrix.
+- Added this draft `SF-005` session entry in `docs/AI-LOG.md`.
+- Left application code, migrations, `composer.json`, `package.json`, `README.md`, `AGENTS.md`, `docs/PROJECT-PROPOSAL.md`, `docs/REQUIREMENTS.md`, `docs/DATABASE-DESIGN.md`, `docs/ERD.md`, and git history untouched. Did not install dependencies or create remote GitHub resources.
+
+**Human corrections**
+
+- None beyond formal Checkpoint E approval clarifying exact `E-03` board/WIP/Attention Feed scoping wording (noting `docs/DATABASE-DESIGN.md` §9 was written before `E-03` and developers must apply `E-03` during `SF-014`/`SF-015`/`SF-021`).
+
+*Pending: human review of `docs/DEVELOPMENT-PLAN.md` and `docs/BACKLOG.md`, teammate PR review, and completion of human-only fields in this log entry.*
+
+**Rejected changes**
+
+None.
+
+**Verification results**
+
+| Check | Result |
+|---|---|
+| `git branch --show-current` | `feature/SF-005-project-planning` (based on `b4ed178`, `SF-004` PR #3) |
+| `git status --short` (before `docs/AI-LOG.md` edit) | `?? docs/BACKLOG.md`, `?? docs/DEVELOPMENT-PLAN.md` |
+| `git diff --stat` / `git diff --check` | Clean prior to `docs/AI-LOG.md` edit; re-checked after edit (see final report) |
+| `php artisan test` | Passed: 2 tests, 2 assertions, 80 ms (in-memory SQLite; default Laravel example tests only) |
+| `./vendor/bin/pint --test` | Passed |
+| `git check-ignore .env` | `.env` (ignored) |
+| `git ls-files .env` | Empty (not tracked) |
+| Backlog & plan audit script | Passed: 5 foundation + 21 new = 26 unique IDs, 0 duplicates, 0 cycles, all dependencies valid & strictly ascending, 7 Small / 12 Medium / 2 Large = 37 pts, all 9 deferred decisions (`D-07`–`D-11`, `D-13`–`D-16`) mapped, all 5 Group 09 members present, 32 test scenarios, Latin-square role rotation (4 weeks × 5 roles, zero repeats), all new tickets have `Assignee: Pending` & `Reviewer: Pending` |
+| Untracked doc whitespace & secret scan | `docs/DEVELOPMENT-PLAN.md` (322 lines) and `docs/BACKLOG.md` (648 lines): zero trailing whitespace, zero secret pattern hits |
+
+**Remaining limitations**
+
+- Documentation only: no application features, migrations, models, controllers, services, or frontend views exist yet.
+- Actual `Assignee`/`Reviewer` assignments, GitHub usernames, and team agreement on the provisional workload and role rotation are pending.
+- Remote GitHub Projects board, 4 milestones, 6 labels, and issues have not been created yet (deferred until human approval).
+- `docs/DATABASE-DESIGN.md` §9 sample board/WIP queries predate `E-03` (active-sprint-only wording); `SF-014`/`SF-015`/`SF-021` must apply the approved `E-03` rule.
+- Initial `python3 -c "..."` audit attempt hit zsh backtick expansion and failed before re-running cleanly via single-quoted heredoc.
+
 ### SF-004: Database design and ERD
 
 > **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
