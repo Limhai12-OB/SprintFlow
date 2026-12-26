@@ -48,6 +48,78 @@ Commands run and their actual results, including failures.
 
 ## Sessions
 
+### SF-004: Database design and ERD
+
+> **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
+
+- **Date:** 2026-12-26
+- **Team member:** *Pending, to be completed by the human developer*
+- **AI tool and model:** Google Antigravity CLI, Gemini Helium (High)
+- **Branch or pull request:** `feature/SF-004-database-design` (based on `cac9942`, no pull request yet)
+
+**Goal**
+
+Design a simple, beginner-friendly relational database schema and GitHub-renderable Mermaid ERD for SprintFlow based on the finalized `SF-003` requirements baseline, without writing migrations, models, controllers, services, or frontend code.
+
+**Prompts**
+
+These are summaries. *Pending: the human developer adds or links the full prompt texts.*
+
+1. **`/plan`:** enter planning mode before making changes.
+2. **`PROMPT-003 — Database Design and ERD`:** review project context and `SF-003` baseline, evaluate the proposed 8 business tables plus `notifications`, analyze `D-12`, `D-17`, sprint membership history, and sequential item keys, and produce an implementation plan waiting for human approval.
+3. **`PROMPT-003 — Checkpoint D Implementation Approval`:** approve Option B (`sprint_items` completion snapshot), `D-12` (`C-02`), `D-17` (`C-03`), separate 1:1 `bug_details` (`C-04`), and minor schema confirmations (`C-05`), then generate `docs/DATABASE-DESIGN.md`, `docs/ERD.md`, minimal targeted updates to `docs/REQUIREMENTS.md`, and this draft log entry, followed by verification.
+4. **`SF-004 — Team Information Update`:** record official Group 09 member list (Checkpoint A decision `A3`) without assigning roles/tickets or attributing prior AI sessions.
+
+**Proposed Plan and Approved Checkpoint D Decisions**
+
+- **`C-01` (Sprint membership history):** Approved Option B — 9 business tables including append-only `sprint_items` completion snapshots (`item_key_snapshot`, `title_snapshot`, `story_points_snapshot`, `status_at_completion`, `outcome`, nullable `moved_to_sprint_id`), captured atomically before unfinished items move.
+- **`C-02` (`D-12` — Bug creation workflow):** Approved — all `Bug` items must be created via the Bug Report workflow atomically with `bug_details`; core 5 fields are `NOT NULL`.
+- **`C-03` (`D-17` — Work item deletion):** Approved — work item deletion disabled in the initial application; `restrictOnDelete()` on referencing FKs; no `softDeletes()`. Planned sprint deletion and own time-entry deletion remain supported.
+- **`C-04` (Bug details layout):** Approved — separate 1:1 `bug_details` table with unique `work_item_id`.
+- **`C-05` (Minor schema confirmations):** Approved — store `projects.suggested_profile`; global `users.role` (no role column on `project_members`); `status_histories.from_status` `NOT NULL` with append-only `changed_at`; lock `projects.key` after first work item; minimal targeted `D-12`/`D-17` updates to `docs/REQUIREMENTS.md`.
+
+**Agent changes**
+
+- Created `docs/DATABASE-DESIGN.md` with design overview, final 9 business tables + `notifications` + retained infrastructure tables, complete data dictionary, 10 PHP backed enum definitions, DB vs. application integrity enforcement matrix, FK deletion summary, transaction/concurrency rules, MySQL 8.4 vs. SQLite notes, eager-loading/Attention Feed/Time Logging strategies, traceability, and Checkpoint D + deferred decisions.
+- Created `docs/ERD.md` with a GitHub-compatible Mermaid `erDiagram` covering all 9 business entities and 19 foreign key relationships, relationship explanations, current sprint vs. snapshot note, and same-project enforcement note.
+- Made minimal targeted updates to `docs/REQUIREMENTS.md` to record Checkpoint D (`C-01`–`C-04`, resolving `D-12` and `D-17`) without rewriting the baseline.
+- Updated official Group 09 team information (Checkpoint A decision `A3`) in `docs/PROJECT-PROPOSAL.md`, `README.md`, and `docs/REQUIREMENTS.md` without assigning roles/tickets or modifying `docs/DATABASE-DESIGN.md` or `docs/ERD.md`.
+- Added this draft `SF-004` session entry in `docs/AI-LOG.md`.
+- Did not create or modify migrations, models, controllers, services, views, tests, dependencies, or git history.
+
+**Human corrections**
+
+- At Checkpoint D, the human approved the implementation plan with explicit safeguards for `C-01`–`C-05`, notably requiring `sprint_items` to snapshot `item_key`, `title`, `story_points`, and `status_at_completion` before moving unfinished items, and requesting targeted `D-12`/`D-17` updates in `docs/REQUIREMENTS.md`.
+
+*Pending: human review of `docs/DATABASE-DESIGN.md`, `docs/ERD.md`, and `docs/REQUIREMENTS.md`, teammate PR review, and completion of human-only fields in this log entry.*
+
+**Rejected changes**
+
+- Option A (8 business tables without `sprint_items`) was rejected in favor of Option B (`C-01`) so completed sprint history remains accurate when unfinished items are reassigned.
+
+**Verification results**
+
+| Check | Result |
+|---|---|
+| `git branch --show-current` | `feature/SF-004-database-design` |
+| `git status --short` | `M docs/AI-LOG.md`, `M docs/REQUIREMENTS.md`, `?? docs/DATABASE-DESIGN.md`, `?? docs/ERD.md` |
+| `git diff --stat` (prior to filling this table) | `docs/AI-LOG.md` (+51), `docs/REQUIREMENTS.md` (+19/-13) |
+| `git diff --check` | Passed (exit code 0, no whitespace/conflict issues) |
+| `php artisan test` | Passed: 2 tests, 2 assertions, 87 ms (in-memory SQLite) |
+| `./vendor/bin/pint --test` | Passed |
+| `git check-ignore .env` | `.env` (ignored) |
+| `git ls-files .env` | Empty (not tracked) |
+| Untracked file inspection | `docs/DATABASE-DESIGN.md` (518 lines), `docs/ERD.md` (195 lines); no trailing whitespace or secret patterns found across all 4 doc files |
+| Consistency audit | Passed: 9 business tables, 19 FK relationships, all PK/FK/nullability/defaults/enums/delete rules match across `DATABASE-DESIGN.md`, `ERD.md`, and `REQUIREMENTS.md` |
+| Mermaid validation | `mmdc` and `mermaid-cli` not installed; manual syntax review passed, rendered GitHub preview remains pending |
+
+**Remaining limitations**
+
+- Documentation only: no migrations, models, controllers, services, or frontend code exist yet.
+- Rendered Mermaid ERD preview on GitHub has not been checked yet (no local CLI validator installed).
+- Deferred implementation details (`D-07`–`D-11`, `D-13`–`D-16`) remain open for their respective development tickets.
+- MySQL 8.4 `lockForUpdate()` concurrency behavior cannot be verified by in-memory SQLite tests and must be manually verified against MySQL 8.4 during implementation.
+
 ### SF-003: Requirements analysis and finalization
 
 > **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
