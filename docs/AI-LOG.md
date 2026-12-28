@@ -48,6 +48,80 @@ Commands run and their actual results, including failures.
 
 ## Sessions
 
+### SF-006: Authentication, user roles and application layout
+
+> **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
+
+- **Date:** 2026-12-27
+- **Team member:** *Pending, to be completed by the human developer*
+- **AI tool and model:** Google Antigravity CLI, Gemini Helium (High)
+- **Branch or pull request:** Target `feature/SF-006-authentication` (based on `f4dfd49`; `.git` ref creation was blocked inside the sandbox — human must create/switch branch before committing; no pull request yet)
+
+**Goal**
+
+Implement session-based authentication (login, remember me, logout, validation, rate limiting), the five approved global user roles (`UserRole` backed enum, `users.role` migration, cast, mass-assignment protection, and global Gate foundation), the shared light-mode Blade/Tailwind application shell based on the approved SprintFlow Stitch design (`projects/2203876868508210990`), a minimal role-aware dashboard, repeatable five-role demo seeding, automated PHPUnit tests, and minimal documentation updates without starting `SF-007` or adding unapproved dependencies (Alpine.js remains deferred until `SF-013`).
+
+**Prompts**
+
+These are summaries. *Pending: the human developer adds or links the full prompt texts.*
+
+1. **`/plan`:** enter planning mode before making changes.
+2. **`PROMPT-006 — Authentication, User Roles and Application Layout`:** perform mandatory preflight, inspect Stitch design references, run baseline tests/Pint, and present the Checkpoint G implementation plan without modifying files.
+3. **`PROMPT-006 — Checkpoint G Implementation Approval`:** approve decisions `G-01`–`G-07` with database and sandbox safeguards, authorize `SF-006` implementation, require full verification and the 15-section final report, and prohibit staging/committing/pushing/merging.
+
+**Approved Checkpoint G Decisions**
+
+- **`G-01` (Feature branch):** Create `feature/SF-006-authentication` from `main` (`f4dfd49`).
+- **`G-02` (Root route):** Redirect `GET /` to `/login` (guest) or `/dashboard` (authenticated); update `tests/Feature/ExampleTest.php`.
+- **`G-03` (Role escalation protection):** Exclude `role` from `User` `#[Fillable]`; assign roles explicitly via seeders, factories, and future Admin actions.
+- **`G-04` (Rate limiting):** 5 failed attempts per 60 seconds per normalized email + IP via Laravel `RateLimiter` and `ValidationException` (`auth.throttle`).
+- **`G-05` (Typography):** Use existing `laravel-vite-plugin/fonts` `bunny()` helper for `Inter` and `Source Code Pro` with system fallbacks; zero new dependencies.
+- **`G-06` (Responsive sidebar):** Minimal vanilla JS in `resources/js/app.js`; Alpine.js deferred until `SF-013` (`E-04`).
+- **`G-07` (Database safeguards):** In-memory SQLite for PHPUnit; disposable SQLite for migration/seeder checks; no destructive MySQL commands; do not bypass sandbox restrictions.
+
+**Agent changes**
+
+- Config & DB: updated `config/app.php` (`Asia/Phnom_Penh`), created `database/migrations/2026_12_27_082507_add_role_to_users_table.php` (indexed `varchar(32)` `role`, default `'developer'`). Baseline users migration untouched.
+- Enum, Model & Authz: created `app/Enums/UserRole.php`, updated `app/Models/User.php` (`role` enum cast, excluded from `#[Fillable]`, `isAdmin()`, `hasRole()`, `initials()`), registered global Gates (`manage-users`, `view-all-projects`, `create-projects`) in `app/Providers/AppServiceProvider.php`.
+- Auth & Routes: created `app/Http/Requests/Auth/LoginRequest.php`, `app/Http/Controllers/Auth/AuthenticatedSessionController.php`, `app/Http/Controllers/DashboardController.php`, and updated `routes/web.php` (`/`, `/login` GET/POST, `/dashboard` GET, `/logout` POST; no registration/reset/verification routes).
+- Frontend & Layout: updated `vite.config.js` (`Inter` and `Source Code Pro` Bunny fonts), `resources/css/app.css` (SprintFlow Tailwind v4 `@theme` tokens matching Stitch), and `resources/js/app.js` (vanilla JS mobile sidebar drawer). Created `app/View/Components/AppLayout.php`, `GuestLayout.php`, `resources/views/layouts/guest.blade.php`, `resources/views/layouts/app.blade.php`, reusable components (`brand-logo`, `icon`, `button`, `input`, `input-error`, `badge`, `alert`), `resources/views/auth/login.blade.php`, and `resources/views/dashboard.blade.php`.
+- Factories & Seeders: updated `database/factories/UserFactory.php` (default `Developer` + role state helpers), created `database/seeders/DemoUserSeeder.php` (5 idempotent `.test` accounts with hashed password `password`), updated `database/seeders/DatabaseSeeder.php`.
+- Tests: updated `tests/Feature/ExampleTest.php`, created `tests/Feature/Auth/AuthenticationTest.php` and `tests/Feature/Auth/RoleAndSeederTest.php`.
+- Docs: updated `README.md` (status, seeding, demo logins) and added this draft `SF-006` log entry.
+- Did **not** install any new Composer/npm dependencies, modify Stitch designs, edit baseline migrations, touch `.env`, or stage/commit/push/merge.
+
+**Human corrections**
+
+- None beyond Checkpoint G approval confirming `G-01`–`G-07` and explicit sandbox/MySQL safeguards.
+
+*Pending: human review of all generated files, teammate PR review, local MySQL/Vite verification, and completion of human-only fields in this log entry.*
+
+**Rejected changes**
+
+- Excluded Stitch prototype controls (Alpine state switcher, hardcoded `LMS` project/stats, `<a href>` logout, Tailwind/Lucide CDNs).
+- Did not bypass sandbox restrictions for `.git` branch creation, `127.0.0.1:3306` MySQL, or `fonts.bunny.net`.
+
+**Verification results**
+
+| Check | Result |
+|---|---|
+| `php artisan test` | Passed — 23 tests, 129 assertions, 1769 ms (in-memory SQLite) |
+| `./vendor/bin/pint --test` | Passed |
+| `php artisan route:list` | Passed — 8 routes (`/`, `/dashboard`, `GET/POST /login`, `POST /logout`, local storage, `/up`) |
+| Disposable SQLite `migrate`, `migrate:status`, `db:seed` (x2), `migrate:rollback --step=1`, re-`migrate` | Passed — 5 unique users, `users_role_index` and `users_email_unique` present, clean rollback |
+| `git checkout -b feature/SF-006-authentication` | Blocked by sandbox (`Operation not permitted` on `.git/refs/heads/feature/SF-006-authentication.lock`); baseline verified at `f4dfd49` |
+| `php artisan migrate:status` (MySQL `127.0.0.1:3306`) | Blocked by sandbox (`SQLSTATE[HY000] [2002] Operation not permitted`) |
+| `npm run build` | Blocked by sandbox (`ENOTFOUND fonts.bunny.net` when `laravel:fonts` fetches `Inter` & `Source Code Pro`) |
+| `git diff --check` | Passed (exit code 0, zero whitespace or conflict issues) |
+| `git check-ignore .env` / `git ls-files .env` | Passed (`.env` ignored, not tracked) |
+| Security scan (`{!!`, `env(`) | Passed (no `{!!` in new/modified Blade views; no `env()` outside `config/`) |
+
+**Remaining limitations**
+
+- Human operator must create/switch to `feature/SF-006-authentication`, run `npm run build` with network access (for Bunny fonts), run `php artisan migrate:status` / `php artisan migrate` / `php artisan db:seed` against Docker MySQL 8.4, and visually test mobile/tablet/desktop flows in a browser.
+- `resources/views/welcome.blade.php` remains in the repository unused (not deleted to keep diff minimal).
+- Project-level authorization and Policies are not implemented yet (`SF-008`+); global Gates cover only `manage-users`, `view-all-projects`, and `create-projects`.
+
 ### SF-005: Project planning and task breakdown
 
 > **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.
