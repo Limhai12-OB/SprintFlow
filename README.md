@@ -6,7 +6,7 @@ See the [project proposal](docs/PROJECT-PROPOSAL.md) for the planned modules and
 
 ## Development status
 
-**Foundation stage.** The development environment and documentation are in place. No business features, user accounts or demo data exist yet, and the home page is still Laravel's default welcome page.
+**Authentication baseline (`SF-006`).** Session-based login/logout, five fixed global user roles (`UserRole` enum), the shared Blade/Tailwind application layout, a minimal role-aware dashboard, and five demo role accounts are in place. No project, backlog, Kanban, sprint, bug reporting, Attention Feed, Time Logging, or Admin user CRUD features exist yet.
 
 ## Prerequisites
 
@@ -46,11 +46,14 @@ Run these commands from the project directory.
    docker compose up -d --wait
    ```
 
-5. Create the database tables:
+5. Create the database tables and seed the demo accounts:
 
    ```sh
    php artisan migrate
+   php artisan db:seed
    ```
+
+   `php artisan db:seed` runs `DemoUserSeeder`, which is repeatable and creates exactly five local development accounts (one per role). On a brand-new or disposable local database only, `php artisan migrate:fresh --seed` is also supported (do **not** run it against a database with data you want to keep).
 
 6. Install and build the frontend assets:
 
@@ -70,6 +73,22 @@ Run these commands from the project directory.
 While editing styles or scripts, run `npm run dev` in a second terminal.
 
 `composer setup` combines several of these steps, but it also runs migrations. Use it only after `.env` is configured and MySQL is running.
+
+## Authentication and demo accounts
+
+SprintFlow uses session-based login and logout only (no public self-registration, email verification, or password reset). Unauthenticated visitors are redirected to `/login`; authenticated users are redirected to `/dashboard`. Application timezone is set to `Asia/Phnom_Penh`.
+
+After running `php artisan db:seed`, the following **development-only** placeholder accounts are available:
+
+| Role | Enum value | Name | Email | Password (local dev only) |
+|---|---|---|---|---|
+| Admin | `admin` | Demo Admin | `admin@sprintflow.test` | `password` |
+| Project Manager | `project_manager` | Demo Project Manager | `pm@sprintflow.test` | `password` |
+| Product Owner | `product_owner` | Demo Product Owner | `po@sprintflow.test` | `password` |
+| Developer | `developer` | Demo Developer | `developer@sprintflow.test` | `password` |
+| QA | `qa` | Demo QA | `qa@sprintflow.test` | `password` |
+
+> **Warning:** These credentials are for local development and university demos only. Never use them in production.
 
 ## MySQL
 
