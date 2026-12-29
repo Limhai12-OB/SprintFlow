@@ -48,6 +48,92 @@ Commands run and their actual results, including failures.
 
 ## Sessions
 
+### SF-007: Admin user management CRUD and UserPolicy
+
+> **Status: ACCEPTED (`SF-007` and `SF-007.1`).** Human review of this AI session log and manual verification were confirmed by the project owner. *Team member identity and PR reference remain to be filled in with actual GitHub details once finalized.*
+
+- **Date:** 2026-12-29
+- **Team member:** *Not supplied (project owner accepted; do not invent)*
+- **AI tool and model:** Google Antigravity CLI, Gemini Helium (High)
+- **Branch or pull request:** `feature/SF-007-user-management` (based on `da3149c`, PR #31 merge of `SF-006`)
+
+**Goal**
+
+Implement Admin-only user management (`FR-01`, `AC-01`, `OD-03`, `OD-14`) with `UserPolicy` (`viewAny`, `create`, `update`), thin `UserController`, dedicated `StoreUserRequest` / `UpdateUserRequest` Form Requests, named resource routes without delete/show, three Blade screens (list with search/pagination/empty states, create, edit), working Admin-only sidebar navigation link, last-Admin lockout safeguard with transaction locking, `.env` `.gitignore` restoration, and automated PHPUnit feature tests without modifying database schema or adding dependencies.
+
+**Prompts**
+
+These are summaries. *Pending: the human developer adds or links the full prompt texts.*
+
+1. **`/plan`:** enter planning mode before making changes.
+2. **`PROMPT-007 — Admin User Management`:** perform mandatory preflight, inspect `SF-006` code and Stitch project `projects/2203876868508210990` (read-only), run baseline tests/Pint, and present the Checkpoint H implementation plan without modifying application files.
+3. **`Checkpoint H — Implementation Approval`:** approve decisions `H-01`–`H-05` with mandatory `.gitignore` restoration, transaction-backed last-Admin safeguard, search/pagination, email normalization, `Password::min(8)`, primary indigo Admin badge, and full verification without merging or proceeding to the next checkpoint.
+4. **`SF-007.1 — Final Remediation and Acceptance Preparation`:** review `.gitignore` diff from merge commit `38f0fc2`, restore `.env.production` and `/.vscode` (plus `.env.*` / `!.env.example`), update outdated `SF-007` planned-status text in `resources/views/dashboard.blade.php`, review MySQL 8.4 transactional locking/deadlock behavior and prepare a reproducible local concurrency verification procedure, and re-run regression checks without staging/committing/pushing/merging.
+5. **`SF-007 — Final Owner Acceptance and Merge Authorization`:** formally accept `SF-007`, `SF-007.1`, and `H-01`–`H-05`; confirm Option A (Admin-created accounts) as MVP model; record owner-confirmed manual verification results; run final pre-commit checks; commit, push, open PR targeting `main`, and merge subject to repository checks/reviews; prepare deferred decision review for `D-10` and `D-16` without starting `SF-008`.
+
+**Approved Checkpoint H Decisions**
+
+- **`H-01` (Last-Admin safeguard):** Block demoting the last remaining `Admin` account server-side inside `DB::transaction()` with `lockForUpdate()` on Admin rows and the target user; allow self-demotion only when another Admin exists (redirecting cleanly to `/dashboard`). Deletion/deactivation remain absent in `SF-007`.
+- **`H-02` (Search on user list):** Support `?q=` search matching `name` or `email` with parameterized `LIKE`, reset action, no-results empty state, and query preservation across pagination.
+- **`H-03` (Password & email validation):** Require `Password::min(8)` + `confirmed` on create (optional/nullable on update, preserving existing hash when blank); trim `name`, trim and lowercase `email` before validation/persistence; enforce uniqueness at application and database levels.
+- **`H-04` (Admin badge color):** Reuse `SF-006` `UserRole::badgeVariant()` (`primary` indigo for `Admin`) rather than Stitch screen 17's `danger` pill.
+- **`H-05` (Restore `.gitignore`):** Immediately restore `.env` to `.gitignore`, verify with `git check-ignore -v .env`, `git ls-files .env`, and `git log --all --stat -- .env`, and confirm `.env.example` stays tracked with placeholders only (without reading `.env`).
+
+**Agent changes**
+
+- Security hygiene (`H-05` & `SF-007.1`): restored `.env`, `.env.production`, `.env.*` (with `!.env.example`), and `/.vscode` to `.gitignore` after inspecting merge commit `38f0fc2`. Verified `.env`, `.env.production`, `.env.backup`, `.env.local`, `.env.staging`, `.env.testing`, and `/.vscode/settings.json` are ignored while `.env.example` stays tracked with placeholder values only; `.env` is untracked and absent from Git history.
+- Dashboard consistency (`SF-007.1`): updated `resources/views/dashboard.blade.php` module status copy (`SF-007 baseline`, `Admin Users` marked available with Admin-only link and `"Available (Admin only)"` status for non-Admin roles).
+- MySQL concurrency hardening (`SF-007.1`): added explicit `->orderBy('id')` and `attempts: 3` retry on `DB::transaction()` in `UserController@update` for deterministic InnoDB lock ordering.
+- Authorization & Routing: created `app/Policies/UserPolicy.php` (`viewAny`, `create`, `update` — Admin only), registered `admin.users.*` resource routes (`except: show, destroy`) inside `auth` middleware in `routes/web.php`.
+- Validation & Controller: created `app/Http/Requests/Admin/StoreUserRequest.php`, `app/Http/Requests/Admin/UpdateUserRequest.php` (both authorize via `UserPolicy`, normalize `name`/`email`, validate `UserRole` enum and `Password::min(8)` + `confirmed`), and `app/Http/Controllers/Admin/UserController.php` (explicit role assignment preserving `User` `#[Fillable]`, `DB::transaction()` + `lockForUpdate()` last-Admin check, password hash preservation when blank, self-demotion redirect to `/dashboard`, `?q=` search with pagination).
+- Views & Navigation: replaced `@can('manage-users')` placeholder in `resources/views/layouts/app.blade.php` with working `@can('viewAny', \App\Models\User::class)` named-route link; added `user-plus`, `pencil`, `arrow-left`, `search`, and `search-x` inline SVGs to `resources/views/components/icon.blade.php`; created `resources/views/admin/users/index.blade.php`, `create.blade.php`, `edit.blade.php`, and shared `_form.blade.php`.
+- Tests: created `tests/Feature/Admin/UserManagementTest.php` (41 new test cases via PHPUnit data providers covering authorization, guest redirects, 4×5 non-Admin 403 matrix, privilege escalation prevention, CRUD, hashing, blank-password preservation, email normalization & uniqueness, validation failures, last-Admin safeguard, self-demotion with second Admin, search/pagination/empty states, hidden nav link, and absent delete route).
+- Docs: added and finalized this `SF-007` log entry; recorded Option A (Admin-created accounts) in `docs/REQUIREMENTS.md` (`FR-01`); updated development status in `README.md`.
+- Did **not** create migrations, modify seeders/models/enums/gates, install dependencies (Alpine.js deferred until `SF-013`), modify Stitch designs, or read `.env`.
+
+**Human corrections**
+
+- None beyond Checkpoint H approval confirming `H-01`–`H-05` (adding explicit transaction/concurrency protection for the last-Admin safeguard, self-demotion when another Admin exists, and mandatory `.env` `.gitignore` restoration + Git history check before coding), `SF-007.1` remediation instructions (`.env.production` and `/.vscode` restoration, dashboard copy update, MySQL concurrency review), and final acceptance confirming Option A (Admin-created accounts).
+
+**Owner-confirmed manual verification**
+
+The project owner reported successful completion of the following checks (no reviewer identities, timestamps, or raw command outputs were supplied):
+
+- MySQL 8.4 concurrency verification.
+- Local database migration status verification.
+- Admin user creation and editing.
+- Authentication using newly created and updated credentials.
+- Last-Admin protection and permitted self-demotion.
+- Non-Admin authorization restrictions.
+- Desktop, tablet, and mobile responsive UI verification.
+- Human review of this AI session log.
+
+**Rejected changes**
+
+- Did not use Stitch screen 17's side-by-side Alpine mode-switcher panel, Tailwind/Lucide/Alpine CDNs, hardcoded `LMS` switcher/sample users, or `danger` Admin badge color.
+- Did not bypass sandbox restrictions for Docker MySQL (`127.0.0.1:3306`).
+
+**Verification results**
+
+| Check | Result |
+|---|---|
+| `git check-ignore -v` (`.env`, `.env.production`, `.env.backup`, `.env.local`, `.env.staging`, `.env.testing`, `.vscode/settings.json`, `.env.example`) | Passed — all secret/editor files ignored; `.env.example` unignored & tracked |
+| `git ls-files .env .env.production` / `git log --all --stat -- .env` | Passed — empty (not tracked, never committed in history) |
+| `git ls-files .env.example` | Passed — tracked, placeholders only |
+| `php artisan test` | Passed — 64 tests, 64 passed, 344 assertions, 2299 ms (in-memory SQLite) |
+| `./vendor/bin/pint --test` | Passed |
+| `npm run build` | Passed — built in 96 ms (pre-existing optional `fontaine` notice only) |
+| `php artisan route:list` | Passed — 13 routes (5 `admin.users.*` routes; no `show` or `destroy`) |
+| `git diff --check` | Passed (exit code 0, zero whitespace or conflict issues) |
+| Security scan (`{!!`, `env(`, `role` fillable) | Passed — none found |
+| `php artisan migrate:status` / InnoDB concurrency test (MySQL `127.0.0.1:3306`) | Blocked by sandbox (`SQLSTATE[HY000] [2002] Operation not permitted`); no schema changes in `SF-007` |
+
+**Remaining limitations**
+
+- `UserController@update` locks `role = 'admin'` rows on every edit to stay deadlock-free; negligible for MVP scale.
+- Simultaneous identical creates would surface a database unique-constraint exception from `users_email_unique` rather than a validation error (acceptable for `SF-007` scope).
+- Deferred project decisions (`D-10`, `D-16`) remain open and must be resolved before starting `SF-008`.
+
 ### SF-006: Authentication, user roles and application layout
 
 > **Status: DRAFT.** Prepared by the AI agent. A human developer must review, correct and finalize it.

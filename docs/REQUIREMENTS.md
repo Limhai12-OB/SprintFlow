@@ -50,6 +50,8 @@
   - **Admin** creates and manages user accounts (`OD-14`).
   - **No** public self-registration, **no** email verification workflow, and **no** password reset workflow (`OD-14`).
   - Seed **one demo account per required role** (`OD-14`).
+- **Approved (Checkpoint H / `SF-007` Final Acceptance):**
+  - Retain **Option A — Admin-created accounts** as the official SprintFlow MVP account management model: only authorized Admins create user accounts and assign or modify roles; users authenticate with their assigned credentials; last-Admin protection is mandatory; public self-registration and invitation-based registration remain outside MVP scope.
 
 ### FR-02 — Project Management
 

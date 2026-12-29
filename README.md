@@ -6,7 +6,7 @@ See the [project proposal](docs/PROJECT-PROPOSAL.md) for the planned modules and
 
 ## Development status
 
-**Authentication baseline (`SF-006`).** Session-based login/logout, five fixed global user roles (`UserRole` enum), the shared Blade/Tailwind application layout, a minimal role-aware dashboard, and five demo role accounts are in place. No project, backlog, Kanban, sprint, bug reporting, Attention Feed, Time Logging, or Admin user CRUD features exist yet.
+**Authentication & Admin user management baseline (`SF-006`, `SF-007`).** Session-based login/logout, five fixed global user roles (`UserRole` enum), the shared Blade/Tailwind application layout, a minimal role-aware dashboard, five demo role accounts, and Admin-only user management (`UserPolicy`, Admin-created accounts with search, pagination, and last-Admin protection) are in place. No project, backlog, Kanban, sprint, bug reporting, Attention Feed, or Time Logging features exist yet.
 
 ## Prerequisites
 

@@ -95,37 +95,47 @@
             </section>
         </div>
 
-        {{-- Upcoming Modules Overview (No fake metrics or broken links) --}}
+        {{-- Modules Overview (No fake metrics or broken links) --}}
         <section class="bg-surface border border-border rounded-xl p-6 shadow-card space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h3 class="text-base font-semibold text-ink">Planned SprintFlow modules</h3>
-                    <p class="text-sm text-ink-muted mt-0.5">No project records or metrics exist yet during the authentication baseline.</p>
+                    <h3 class="text-base font-semibold text-ink">SprintFlow modules</h3>
+                    <p class="text-sm text-ink-muted mt-0.5">Authentication and admin account tools are active. Project, backlog, board, and sprint modules are planned next.</p>
                 </div>
-                <x-badge variant="neutral" class="font-mono self-start sm:self-auto">SF-006 baseline</x-badge>
+                <x-badge variant="neutral" class="font-mono self-start sm:self-auto">SF-007 baseline</x-badge>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach ([
-                    ['name' => 'Admin Users', 'ticket' => 'SF-007', 'icon' => 'users', 'note' => 'Role assignment & accounts'],
-                    ['name' => 'Projects', 'ticket' => 'SF-008–009', 'icon' => 'folder-kanban', 'note' => 'Profiles & memberships'],
-                    ['name' => 'Backlog', 'ticket' => 'SF-011–013', 'icon' => 'list-todo', 'note' => 'Epics, stories & ordering'],
-                    ['name' => 'Kanban Board', 'ticket' => 'SF-014–015', 'icon' => 'kanban', 'note' => 'WIP limits & history'],
-                    ['name' => 'Sprints', 'ticket' => 'SF-016–018', 'icon' => 'repeat', 'note' => 'Planning & snapshots'],
-                    ['name' => 'Bug Reports', 'ticket' => 'SF-019–020', 'icon' => 'bug', 'note' => 'Triage & notifications'],
-                    ['name' => 'Attention Feed', 'ticket' => 'SF-021', 'icon' => 'alert-triangle', 'note' => 'Blocked, WIP & S1 alerts'],
-                    ['name' => 'Time Logging', 'ticket' => 'SF-022–023', 'icon' => 'clock', 'note' => 'Logged vs. estimated'],
+                    ['name' => 'Admin Users', 'ticket' => 'SF-007', 'icon' => 'users', 'note' => 'Role assignment & accounts', 'available' => true],
+                    ['name' => 'Projects', 'ticket' => 'SF-008–009', 'icon' => 'folder-kanban', 'note' => 'Profiles & memberships', 'available' => false],
+                    ['name' => 'Backlog', 'ticket' => 'SF-011–013', 'icon' => 'list-todo', 'note' => 'Epics, stories & ordering', 'available' => false],
+                    ['name' => 'Kanban Board', 'ticket' => 'SF-014–015', 'icon' => 'kanban', 'note' => 'WIP limits & history', 'available' => false],
+                    ['name' => 'Sprints', 'ticket' => 'SF-016–018', 'icon' => 'repeat', 'note' => 'Planning & snapshots', 'available' => false],
+                    ['name' => 'Bug Reports', 'ticket' => 'SF-019–020', 'icon' => 'bug', 'note' => 'Triage & notifications', 'available' => false],
+                    ['name' => 'Attention Feed', 'ticket' => 'SF-021', 'icon' => 'alert-triangle', 'note' => 'Blocked, WIP & S1 alerts', 'available' => false],
+                    ['name' => 'Time Logging', 'ticket' => 'SF-022–023', 'icon' => 'clock', 'note' => 'Logged vs. estimated', 'available' => false],
                 ] as $item)
                     <div class="rounded-lg border border-border bg-background/60 p-4 flex flex-col gap-2">
                         <div class="flex items-center justify-between gap-2">
-                            <x-icon :name="$item['icon']" class="w-4 h-4 text-ink-muted" />
+                            <x-icon :name="$item['icon']" class="w-4 h-4 {{ $item['available'] ? 'text-primary' : 'text-ink-muted' }}" />
                             <span class="font-mono text-[11px] text-ink-muted">{{ $item['ticket'] }}</span>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-ink">{{ $item['name'] }}</p>
                             <p class="text-xs text-ink-muted mt-0.5">{{ $item['note'] }}</p>
                         </div>
-                        <span class="text-[11px] font-medium text-ink-muted mt-auto pt-1">Not yet available</span>
+                        @if ($item['available'])
+                            @can('viewAny', \App\Models\User::class)
+                                <a href="{{ route('admin.users.index') }}" class="text-[11px] font-medium text-primary hover:underline mt-auto pt-1">
+                                    Available — manage users
+                                </a>
+                            @else
+                                <span class="text-[11px] font-medium text-ink-muted mt-auto pt-1">Available (Admin only)</span>
+                            @endcan
+                        @else
+                            <span class="text-[11px] font-medium text-ink-muted mt-auto pt-1">Not yet available</span>
+                        @endif
                     </div>
                 @endforeach
             </div>

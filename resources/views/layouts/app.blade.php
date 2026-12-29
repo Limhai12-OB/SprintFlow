@@ -91,23 +91,22 @@
                         </div>
                     </div>
 
-                    {{-- Admin-only planned navigation --}}
-                    @can('manage-users')
+                    {{-- Admin-only navigation --}}
+                    @can('viewAny', \App\Models\User::class)
                         <div class="border-t border-border pt-4 flex flex-col gap-2">
                             <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                                 Administration
                             </p>
-                            <span
-                                aria-disabled="true"
-                                title="Planned in SF-007"
-                                class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm text-ink-muted/70 cursor-not-allowed select-none"
-                            >
-                                <span class="flex items-center gap-2.5 min-w-0">
+                            <nav aria-label="Administration" class="flex flex-col gap-1">
+                                <a
+                                    href="{{ route('admin.users.index') }}"
+                                    @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-primary-container text-primary-container-text' : 'text-ink-muted hover:bg-surface-muted hover:text-ink' }}"
+                                >
                                     <x-icon name="users" class="w-4 h-4 shrink-0" />
                                     <span class="truncate">User Management</span>
-                                </span>
-                                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted shrink-0">Soon</span>
-                            </span>
+                                </a>
+                            </nav>
                         </div>
                     @endcan
                 </div>
